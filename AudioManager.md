@@ -44,7 +44,8 @@ Example:
 AudioManager.AudioOutputRoute.DEFAULT_SPEAKER
 AudioManager.AudioOutputRoute.EAR_SPEAKER
 ```
-___
+
+<br>
 
 >**Events**: used to identify the name of the event of the audio playback.
 >
