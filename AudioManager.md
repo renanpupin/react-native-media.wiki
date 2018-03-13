@@ -46,6 +46,7 @@ AudioManager.AudioOutputRoute.EAR_SPEAKER
 ```
 
 <br>
+<br>
 
 >**Events**: used to identify the name of the event of the audio playback.
 >
