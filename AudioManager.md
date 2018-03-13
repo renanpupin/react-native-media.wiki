@@ -32,10 +32,11 @@ This section represents the `enum` .
 ___
 
 >**AudioOutputRoute**: used to identify the type of the route of the audio output device
->|  | Description     | Value|Android  | IOS
->| -------------              |:-------------:      | :-----:| :-----:  |-----:
->| DEFAULT_SPEAKER   | default speaker | 0    |✓    |✓
->| EAR_SPEAKER       | ear speaker             | 1    |  ✓   |✓
+>
+>|                 | Description     | Value | Android | IOS
+>| :-------------  |:-------------:  |:-----:|:-----:  |:-----:
+>| DEFAULT_SPEAKER | default speaker | 0    |✓    |✓
+>| EAR_SPEAKER     | ear speaker     | 1    |  ✓   |✓
 
 Example:
 
