@@ -47,8 +47,9 @@ AudioManager.AudioOutputRoute.EAR_SPEAKER
 ___
 
 >**Events**: used to identify the name of the event of the audio playback.
+>
 >|  | Description| Value|Android  | IOS
->| -------------              |:-------------:      | :-----:| :-----:  |-----:
+>| :-------------  |:-------------:  |:-----:|:-----:  |:-----:
 >| onTimeChanged   | Callback of the time progress in ms | 'onTimeChanged'    |✓    |✓
 >| onAudioFinished       | Callback of the audio playback when finished| 'onAudioFinished'    |  ✓   |✓
 
