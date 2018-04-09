@@ -1,0 +1,408 @@
+# CallManager
+
+This manager is completely different for Android and IOS.
+The CallManager **objective**  is the server to wakeup the Application in background when is receiving a call.
+
+- **Background**: Device locked, the application is closed, inactive, dead or in background.
+
+The behaviour, permissions and the possibilities are very different:
+- **Android**: The `Service` and `BroadcastReceiver` class with
+[`SocketIO`](https://socket.io/)  class is used in your native component.
+- **IOS**: The `PushKit` simulate a call like _WhatsApp_.
+
+**Start a call**: a message has to be send by the socket 
+
+<br></br>
+
+# Android:
+
+### manifest.xml
+
+In the main application need to add the following permissions in the `manifest.xml`:
+
+```java
+<uses-permission android:name="android.permission.WAKE_LOCK" />
+<uses-permission android:name="android.permission.DISABLE_KEYGUARD" />
+```
+
+### MainActivity.java
+
+In the `MainActivity.java` need to do the following changes: :
+
+1. in  `onCreate` add the following line:
+```java
+/**
+ * MainActivity permission to show when the device is locked.
+  */
+getWindow().addFlags(
+        WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
+        WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD |
+        WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
+       WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON);
+```
+3. Add the the following class:
+```java
+/**
+ * MainActivity call delegator.
+  */
+public static class CallActivityDelegate extends ReactActivityDelegate  
+{  	
+    private Bundle bundle = null;  
+    private final @Nullable Activity activity;  
+  
+    public CallActivityDelegate(Activity activity, String mainComponentName)  
+    {  
+        super(activity, mainComponentName);  
+        this.activity = activity;  
+    }  
+  
+    @Override  
+	protected void onCreate(Bundle savedInstanceState)  
+    {  
+        // bundle is where we put our alarmID with launchIntent.putExtra  
+  Bundle bundle = activity.getIntent().getExtras();  
+        if (bundle != null &&  
+                bundle.containsKey(CallManagerModule.Call.SESSION_ID) &&  
+                bundle.containsKey(CallManagerModule.Call.ROOM_ID) &&  
+                bundle.containsKey(CallManagerModule.Call.USER_ID) &&  
+                bundle.containsKey(CallManagerModule.Call.NAME) &&  
+                bundle.containsKey(CallManagerModule.Call.PROFILE_IMAGE) &&  
+                bundle.containsKey(CallManagerModule.Call.IS_LEADER) &&  
+                bundle.containsKey(CallManagerModule.Call.VIDEO_HOURS)) {  
+            this.bundle = new Bundle();  
+            // put any initialProps here  
+			this.bundle.putString(CallManagerModule.Call.SESSION_ID, bundle.getString(CallManagerModule.Call.SESSION_ID));  
+            this.bundle.putString(CallManagerModule.Call.ROOM_ID, bundle.getString(CallManagerModule.Call.ROOM_ID));  
+            this.bundle.putString(CallManagerModule.Call.USER_ID, bundle.getString(CallManagerModule.Call.USER_ID));  
+            this.bundle.putString(CallManagerModule.Call.NAME, bundle.getString(CallManagerModule.Call.NAME));  
+            this.bundle.putString(CallManagerModule.Call.PROFILE_IMAGE, bundle.getString(CallManagerModule.Call.PROFILE_IMAGE));  
+            this.bundle.putString(CallManagerModule.Call.IS_LEADER, bundle.getString(CallManagerModule.Call.IS_LEADER));  
+            this.bundle.putString(CallManagerModule.Call.VIDEO_HOURS, bundle.getString(CallManagerModule.Call.VIDEO_HOURS));  
+        }  
+        super.onCreate(savedInstanceState);  
+    }
+```
+4. And the following method in the `MainActivity.java` class:
+```java
+@Override
+protected ReactActivityDelegate createReactActivityDelegate() {
+    return new CallActivityDelegate(this, getMainComponentName());
+}
+```
+5. **Usage**: In the `App.js` Component constructor, can be accessed like this:
+```javascript
+constructor(props) {
+    super(props);
+    console.log(props.sessionId);
+    console.log(props.roomId);
+    console.log(props.id_user);
+    console.log(props.name);
+    console.log(props.profile_img);
+    console.log(props.isLeader);
+    console.log(props.videoHours);
+}
+```
+
+# Variables
+This section represents the `enum` .
+
+___
+
+>**Response**: used to identify the response of the `connectSocketIO` function.
+>
+>|                 | Description     | Value 
+>| :-------------  |:-------------:  |:-----:
+>| INPUT_ERROR | some data is missing or corrupted in the input | 0    
+>| BRIDGE_ACCESS_ERROR     | bridge is destroyed or bad instantiation     | 1    
+>| UNKNOWN_ERROR     | no ideia     | 2    
+>| SERVICE_STARTED     | Service started with success, NOT known if the connection was a success     | 3    
+
+Example:
+
+```javascript
+CallManager.Response.INPUT_ERROR
+CallManager.Response.BRIDGE_ACCESS_ERROR
+CallManager.Response.UNKNOWN_ERROR
+CallManager.Response.SERVICE_STARTED
+```
+
+
+# Functions
+
+## connectSocketIO
+> Connect or reconnect even if it is already connected the Application with the server.  
+
+```javascript
+await CallManager.connectSocketIO(String ipAddress, String mainBundlePackageName, String serverChannel, Promise promise)
+```
+
+| Parameter |Description|
+|:-------------|:-------------
+| ipAddress   			| the server ip address for the application connect.
+|mainBundlePackageName	| the Main Application complete package name
+|serverChannel 			| the channel for the application listen if is incoming a call
+|promise 				| the promise to return is process response. Important to known that this method not return if the application connected with the server properly because the `Service` is a independent component. 
+
+<br>
+
+| Returns|Description|
+|:-------------|:-------------
+| int   | use `enum CallManager.Response` to identify the responses.
+
+<br>
+
+Example:
+```java
+async () => {
+	/* (ipAddress) Use "http://10.0.2.2:3000" to test locally in the Android Emulator.
+	*/
+	var response = await CallManager.connectSocketIO("http://10.0.2.2:3000", "com.mediatest", "chat message");
+	switch (response) {
+	        case CallManager.Response.INPUT_ERROR:
+	            alert("Some input is corrupted or missing");
+	            break;
+	        case CallManager.Response.BRIDGE_ACCESS_ERROR:
+	            alert("Bridge is destroyed or bad instantiation");
+	            break;
+	        case CallManager.Response.UNKNOWN_ERROR:
+	            alert("No ideia, but got a error");
+	            break;
+	        case CallManager.Response.SERVICE_STARTED:
+	            alert("Service started with success, NOT known if the connection was a success");
+	            break;
+	    default:
+	}
+}
+```
+
+# IOS:
+
+The IOS platform uses the `PushKit` framework to simulate a call. The behavior is very similar with the _WhatsApp_ mobile application. 
+
+### The Apple Certificates and PEM file
+
+- To use the `PushKit`, need the _VoIP Service_ certificate, obviously, you need the Apple permission to your application receive notifications.
+
+- If you want to test, need to create the _PEM_ file to test. The 
+
+> See this tutorial if you want to know how to do: https://stackoverflow.com/a/21253261/2776514
+
+### The Notification as a Call
+
+- When the Application is opened for the first time, the `PushKit` register a _token_. This _token_ must be send to the server to identify which device is.
+- The application show a notification, when possible, that has a lost call.
+- The server must emit a _push notification_ to start a call.
+	- Send another _push notification_ to cancel a call.
+- In the application, the own `CallManager` provide a interface to:
+	-  **accept** a call: when accepted, it invoke the Application. 
+	- **decline** a call: when declined, do nothing.
+
+
+
+### Installation
+
+1. In the same level of the `AppDelegate`, insert the `CallManager` folder.
+2. Add in the `AppDelegate.h`: 
+
+```swift
+@property (nonatomic, strong) RCTBridge *bridge;
+```
+
+3. Add in your bridge: 
+```swift
+#import "AppDelegate.h"
+#import "React/RCTBridgeModule.h"
+#import "React/RCTBridge.h"
+#import "React/RCTEventEmitter.h"
+#import "React/RCTEventDispatcher.h"
+#import "React/RCTRootView.h"
+```
+
+4. In the `AppDelegate`, the basic must be like this:
+
+```swift
+#import <React/RCTBundleURLProvider.h>
+#import <React/RCTRootView.h>
+#import <UserNotifications/UserNotifications.h>
+#import <PushKit/PushKit.h>  
+#import "mediatest-Swift.h"
+ 
+@interface  AppDelegate ()
+	@property (nonatomic, strong) CallManager *callManager;
+@end
+
+@implementation AppDelegate
+
+- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
+
+{
+	NSURL *jsCodeLocation;
+	jsCodeLocation = [[RCTBundleURLProvider  sharedSettings] jsBundleURLForBundleRoot:@"index"  fallbackResource:nil];
+	_bridge = [[RCTBridge  alloc] initWithBundleURL:jsCodeLocation moduleProvider:nil  launchOptions:launchOptions];
+	RCTRootView *rootView = [[RCTRootView  alloc] initWithBridge:_bridge  moduleName:@"mediatest"  initialProperties:nil];
+	rootView.backgroundColor = [[UIColor  alloc] initWithRed:1.0f  green:1.0f  blue:1.0f  alpha:1];
+	self.window = [[UIWindow  alloc] initWithFrame:[UIScreen  mainScreen].bounds];
+	UIViewController *rootViewController = [UIViewController  new];
+	rootViewController.view = rootView;
+	self.window.rootViewController = rootViewController;
+	[self.window  makeKeyAndVisible];
+	
+	// instantiate PKPushRegistry object 
+	PKPushRegistry *pushRegistry;
+	pushRegistry = [[PKPushRegistry  alloc] initWithQueue:dispatch_get_main_queue()];
+	pushRegistry.delegate = self;
+	pushRegistry.desiredPushTypes = [NSSet  setWithObject:PKPushTypeVoIP];
+	
+	// instantiate CallManager object
+	_callManager = [[CallManager  alloc]init];
+	[_callManager  requestAuthorization:application bridge:_bridge  appDelegate:self];
+	
+	return  YES;
+}
+
+- (void)pushRegistry:(PKPushRegistry *)registry didUpdatePushCredentials:(PKPushCredentials *)credentials forType:(NSString *)type {
+}
+
+- (void)pushRegistry:(PKPushRegistry *)registry didReceiveIncomingPushWithPayload:(PKPushPayload *)payload forType:(NSString *)type {
+	[_callManager  didReceiveIncomingPushWith:payload.dictionaryPayload];
+}
+```
+
+### Usage
+
+Use in the `componentDidMount`:
+- The `CallManager.requestAuthorization()` must return `true`  to the listeners work.
+- Do not forget to get and register the device token in your server. The `CallManager.requestDeviceToken` return the token in string. The token must have 64 characters.
+
+```javascript
+/**
+ * Request the PushKit in the native if authorization was granted by the user.
+ */
+if ( await CallManager.requestAuthorization() ) {
+	console.log("Authorization granted! The application can receive call.");
+} else {
+	console.log("Authorization not granted! The application can not receive call.");
+}
+
+/**
+ * Event of incoming call.
+ */
+DeviceEventEmitter.addListener(this.Event.ON_INCOMING_CALL, (data) => {
+/**
+* data is a string with a JSON structure:
+* 
+* {
+* 	"aps": { 
+* 		"name":"name of the caller",
+* 		"imageUrl": "link of the image of the caller", 
+* 		"session": "session to connect to", 
+* 		"timeStamp": "Timestamp (epoch). Time when the caller send the request. example: 1523018017", 
+* 		"keepAlive": "Timestamp (epoch). Tollerance of the time to stay alive the call.", 
+* 		"token": "some-token"
+* 	}
+* }
+*/
+});
+
+/**
+ * Event of lost call. Maybe many...
+ */
+DeviceEventEmitter.addListener(this.Event.ON_LOST_CALL, (data) => {
+/**
+* data is a string with a JSON structure:
+* 
+* {
+* 	"aps": { 
+* 		"name":"name of the caller",
+* 		"imageUrl": "link of the image of the caller", 
+* 		"session": "session to connect to", 
+* 		"timeStamp": "Timestamp (epoch). Time when the caller send the request. example: 1523018017", 
+* 		"keepAlive": "Timestamp (epoch). Tollerance of the time to stay alive the call.", 
+* 		"token": "some-token"
+* 	}
+* }
+*/
+});
+```
+
+# Variables
+This section represents the `enum` .
+
+___
+
+>**Event**: use to implement the "incoming call" and "lost call" callbacks in your application. Remember, the `requestAuthorization` must return `true` to the callbacks works.
+>
+>|                 | Description     | Value 
+>| :-------------  |:-------------:  |:-----:
+>| ON_INCOMING_CALL | Invoked when the user accepted an incoming call | "onIncomingCall"    
+>| ON_LOST_CALL     | Invoked when the user receive a notification that has a lost call     | "onLostCall"    
+   
+Example:
+
+```javascript
+import { DeviceEventEmitter } from 'react-native';
+
+DeviceEventEmitter.addListener(CallManager.Event.ON_INCOMING_CALL, (data) => {
+    console.log(CallManager.Event.ON_INCOMING_CALL + " " + data);
+});
+DeviceEventEmitter.addListener(CallManager.Event.ON_LOST_CALL, (data) => {
+    console.log(CallManager.Event.ON_LOST_CALL + " " + data);
+});
+```
+
+# Functions
+
+## requestAuthorization
+> The application need the user authorization to receive push notification. When the user open the application for the first time, the `PushKit Framework` is responsible to request the user.
+> Return `true`  if the application has authorization to receive `push notification`. Else return `false`. 
+> Remember, this library uses the `PushKit`.
+
+```javascript
+await CallManager.requestAuthorization();
+```
+
+| Returns|Description|
+|:-------------|:-------------
+| boolean   | Return `true`  if the application has authorization to receive `push notification`. Else return `false`.
+
+<br>
+
+Example:
+```java
+async () => {
+	var response = await CallManager.requestAuthorization();
+	if ( response ) {
+		console.log("Authorization granted! The application can receive call.");
+	} else {
+		console.log("Authorization not granted! The application can not receive call.");
+	}
+}
+```
+
+## requestDeviceToken
+> To receive an push notification, obviously, the sender must to know to "who" (or better, to witch device in the world). The device token is an unique identifier of the device. When the `PushKit Framework` is registered in the application, It expose the device token. To get this token, use this function and register in your server the token.
+
+**Important:** if the certificate in the Apple Developers Painel was not generated properly, the `PushKit Framework` will never be registered in the application.
+
+```javascript
+await CallManager.requestDeviceToken();
+```
+
+| Returns|Description|
+|:-------------|:-------------
+| string   | Return the application token. It is a string with 64 characters. Return empty if the certificate was not generated properly, the `PushKit Framework` will never be registered in the application.
+
+<br>
+
+Example:
+```java
+async () => {
+	var response = await CallManager.requestDeviceToken();
+	if ( response != "" ) {
+		console.log("We got!");
+		// response must be something like this 040984CD63CB6F625DD0C5145A6A38AAAC5T2BC2BB2F35AA355B599BFA4BF36D
+	} else {
+		console.log("Ops!");
+	}
+}
+```
