@@ -197,7 +197,7 @@ The IOS platform uses the `PushKit` framework to simulate a call. The behavior i
 	-  **accept** a call: when accepted, it invoke the Application. 
 	- **decline** a call: when declined, do nothing.
 
-
+![CallManager Workflow](https://raw.githubusercontent.com/HaroldoTeruya/mediatest/master/CallManager_work_flow.png)
 
 ### Installation
 
