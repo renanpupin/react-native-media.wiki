@@ -1,3 +1,4 @@
+
 # CallManager
 
 This manager is completely different for Android and IOS.
@@ -183,7 +184,7 @@ The IOS platform uses the `PushKit` framework to simulate a call. The behavior i
 
 - To use the `PushKit`, need the _VoIP Service_ certificate, obviously, you need the Apple permission to your application receive notifications.
 
-- If you want to test, need to create the _PEM_ file to test. The 
+- If you want to test, need to create the _PEM_ file. 
 
 > See this tutorial if you want to know how to do: https://stackoverflow.com/a/21253261/2776514
 
@@ -201,65 +202,43 @@ The IOS platform uses the `PushKit` framework to simulate a call. The behavior i
 
 ### Installation
 
-1. In the same level of the `AppDelegate`, insert the `CallManager` folder.
-2. Add in the `AppDelegate.h`: 
+**1.** In the same level of the `AppDelegate`, copy and paste the [`CallManager`](https://github.com/renanpupin/react-native-media/tree/feature/callkit/CallManager) folder.
 
-```swift
-@property (nonatomic, strong) RCTBridge *bridge;
-```
-
-3. Add in your bridge: 
+**2.** Add in your bridge: 
 ```swift
 #import "AppDelegate.h"
-#import "React/RCTBridgeModule.h"
-#import "React/RCTBridge.h"
-#import "React/RCTEventEmitter.h"
-#import "React/RCTEventDispatcher.h"
-#import "React/RCTRootView.h"
 ```
 
-4. In the `AppDelegate`, the basic must be like this:
+**3.** In the `AppDelegate.m`: 
+
+**3.1.** Add in the top file the imports and an declaration:
 
 ```swift
-#import <React/RCTBundleURLProvider.h>
-#import <React/RCTRootView.h>
-#import <UserNotifications/UserNotifications.h>
-#import <PushKit/PushKit.h>  
+#import <PushKit/PushKit.h>
 #import "mediatest-Swift.h"
- 
+
 @interface  AppDelegate ()
 	@property (nonatomic, strong) CallManager *callManager;
 @end
+```
 
-@implementation AppDelegate
+**3.2.** Add in the final of the `didFinishLaunchingWithOptions`:
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
+```swift 
+// instantiate PKPushRegistry object 
+PKPushRegistry *pushRegistry;
+pushRegistry = [[PKPushRegistry  alloc] initWithQueue:dispatch_get_main_queue()];
+pushRegistry.delegate = self;
+pushRegistry.desiredPushTypes = [NSSet  setWithObject:PKPushTypeVoIP];
 
-{
-	NSURL *jsCodeLocation;
-	jsCodeLocation = [[RCTBundleURLProvider  sharedSettings] jsBundleURLForBundleRoot:@"index"  fallbackResource:nil];
-	_bridge = [[RCTBridge  alloc] initWithBundleURL:jsCodeLocation moduleProvider:nil  launchOptions:launchOptions];
-	RCTRootView *rootView = [[RCTRootView  alloc] initWithBridge:_bridge  moduleName:@"mediatest"  initialProperties:nil];
-	rootView.backgroundColor = [[UIColor  alloc] initWithRed:1.0f  green:1.0f  blue:1.0f  alpha:1];
-	self.window = [[UIWindow  alloc] initWithFrame:[UIScreen  mainScreen].bounds];
-	UIViewController *rootViewController = [UIViewController  new];
-	rootViewController.view = rootView;
-	self.window.rootViewController = rootViewController;
-	[self.window  makeKeyAndVisible];
-	
-	// instantiate PKPushRegistry object 
-	PKPushRegistry *pushRegistry;
-	pushRegistry = [[PKPushRegistry  alloc] initWithQueue:dispatch_get_main_queue()];
-	pushRegistry.delegate = self;
-	pushRegistry.desiredPushTypes = [NSSet  setWithObject:PKPushTypeVoIP];
-	
-	// instantiate CallManager object
-	_callManager = [[CallManager  alloc]init];
-	[_callManager  requestAuthorization:application bridge:_bridge  appDelegate:self];
-	
-	return  YES;
-}
+// instantiate CallManager object
+_callManager = [[CallManager  alloc]init];
+[_callManager  requestAuthorization:application bridge:_bridge  appDelegate:self];
+```
 
+**3.3.** Add the following methods:
+
+```swift 
 - (void)pushRegistry:(PKPushRegistry *)registry didUpdatePushCredentials:(PKPushCredentials *)credentials forType:(NSString *)type {
 }
 
@@ -271,57 +250,46 @@ The IOS platform uses the `PushKit` framework to simulate a call. The behavior i
 ### Usage
 
 Use in the `componentDidMount`:
-- The `CallManager.requestAuthorization()` must return `true`  to the listeners work.
+- The `CallManager.requestAuthorization()` request the application authorization to receive notification. If `CallManager.requestAuthorization()` return `true`, then the other functions will work properly. 
 - Do not forget to get and register the device token in your server. The `CallManager.requestDeviceToken` return the token in string. The token must have 64 characters.
 
+In the `componentDidMount:`
 ```javascript
 /**
- * Request the PushKit in the native if authorization was granted by the user.
+ * Request the PushKit in the native modules the authorization to receive push notification. And if authorization is granted, get the device token.
  */
-if ( await CallManager.requestAuthorization() ) {
-	console.log("Authorization granted! The application can receive call.");
-} else {
-	console.log("Authorization not granted! The application can not receive call.");
+let granted = await CallManager.requestAuthorization();
+if ( granted ) {
+    console.log("User notification request authorization: " + granted);
+    console.log("Get the device token: " + await CallManager.requestDeviceToken());
 }
+```
 
+In some application event  callback going active;
+```swift
 /**
- * Event of incoming call.
+ * In the event of application going active. We used DeviceManager.setProximityChangedCallback
  */
-DeviceEventEmitter.addListener(this.Event.ON_INCOMING_CALL, (data) => {
-/**
-* data is a string with a JSON structure:
-* 
-* {
-* 	"aps": { 
-* 		"name":"name of the caller",
-* 		"imageUrl": "link of the image of the caller", 
-* 		"session": "session to connect to", 
-* 		"timeStamp": "Timestamp (epoch). Time when the caller send the request. example: 1523018017", 
-* 		"keepAlive": "Timestamp (epoch). Tollerance of the time to stay alive the call.", 
-* 		"token": "some-token"
-* 	}
-* }
-*/
-});
+DeviceManager.setProximityChangedCallback(async (state) => {
+    switch (state) {
+        case ProximityState.ONACTIVE:
+            console.log("current state active");
+            let granted = await CallManager.requestAuthorization();
+	        if ( granted ) {
+	            switch ( await CallManager.requestCallStatus() ) {
+	                case CallManager.Response.INCOMING_CALL:
+	                    console.log("Incoming data: " + await CallManager.getCallData());
+	                    break;
+	                case CallManager.Response.LOST_CALL:
+	                    console.log("Losted data: " + await CallManager.getCallData());
+	                    break
+	                default: return;
 
-/**
- * Event of lost call. Maybe many...
- */
-DeviceEventEmitter.addListener(this.Event.ON_LOST_CALL, (data) => {
-/**
-* data is a string with a JSON structure:
-* 
-* {
-* 	"aps": { 
-* 		"name":"name of the caller",
-* 		"imageUrl": "link of the image of the caller", 
-* 		"session": "session to connect to", 
-* 		"timeStamp": "Timestamp (epoch). Time when the caller send the request. example: 1523018017", 
-* 		"keepAlive": "Timestamp (epoch). Tollerance of the time to stay alive the call.", 
-* 		"token": "some-token"
-* 	}
-* }
-*/
+	            }
+	        }
+            break;
+        default:
+    }
 });
 ```
 
@@ -330,24 +298,33 @@ This section represents the `enum` .
 
 ___
 
->**Event**: use to implement the "incoming call" and "lost call" callbacks in your application. Remember, the `requestAuthorization` must return `true` to the callbacks works.
+>**Response**: use to identify the `CallManager.requestCallStatus()`.
 >
 >|                 | Description     | Value 
 >| :-------------  |:-------------:  |:-----:
->| ON_INCOMING_CALL | Invoked when the user accepted an incoming call | "onIncomingCall"    
->| ON_LOST_CALL     | Invoked when the user receive a notification that has a lost call     | "onLostCall"    
+>| NONE | Nothing to report | -1    
+>| INCOMING_CALL     | Exist an incoming call. Use `CallManager.getCallData()`  to know who are calling    | 0    
+>| LOST_CALL     | Exist an lost call. Use `CallManager.getCallData()`  to know who called | 1    
+
+
    
 Example:
 
 ```javascript
-import { DeviceEventEmitter } from 'react-native';
-
-DeviceEventEmitter.addListener(CallManager.Event.ON_INCOMING_CALL, (data) => {
-    console.log(CallManager.Event.ON_INCOMING_CALL + " " + data);
-});
-DeviceEventEmitter.addListener(CallManager.Event.ON_LOST_CALL, (data) => {
-    console.log(CallManager.Event.ON_LOST_CALL + " " + data);
-});
+let granted = await CallManager.requestAuthorization();
+if ( granted ) {
+    switch ( await CallManager.requestCallStatus() ) {
+        case CallManager.Response.INCOMING_CALL:
+            console.log("Incoming data: " + await CallManager.getCallData());
+            break;
+        case CallManager.Response.LOST_CALL:
+            console.log("Losted data: " + await CallManager.getCallData());
+            break
+        default: return;
+    }
+} else {
+	console.log("Do not have permission to receive notification.");
+}
 ```
 
 # Functions
@@ -369,13 +346,11 @@ await CallManager.requestAuthorization();
 
 Example:
 ```java
-async () => {
-	var response = await CallManager.requestAuthorization();
-	if ( response ) {
-		console.log("Authorization granted! The application can receive call.");
-	} else {
-		console.log("Authorization not granted! The application can not receive call.");
-	}
+var response = await CallManager.requestAuthorization();
+if ( response ) {
+	console.log("Authorization granted! The application can receive call.");
+} else {
+	console.log("Authorization not granted! The application can not receive call.");
 }
 ```
 
@@ -396,13 +371,72 @@ await CallManager.requestDeviceToken();
 
 Example:
 ```java
-async () => {
-	var response = await CallManager.requestDeviceToken();
-	if ( response != "" ) {
-		console.log("We got!");
-		// response must be something like this 040984CD63CB6F625DD0C5145A6A38AAAC5T2BC2BB2F35AA355B599BFA4BF36D
-	} else {
-		console.log("Ops!");
-	}
+var response = await CallManager.requestDeviceToken();
+if ( response != "" ) {
+	console.log("We got!");
+	// response must be something like this 040984CD63CB6F625DD0C5145A6A38AAAC5T2BC2BB2F35AA355B599BFA4BF36D
+} else {
+	console.log("Ops!");
 }
+```
+
+## requestCallStatus
+> When the user accept or want to see the lost call touching in the notification interface, in the native modules layer already have the data store, but the react-native `JavaScript` do not know. This function must be called when the application is going from **foreground** or **background** to **active**. 
+
+```javascript
+await CallManager.requestCallStatus();
+```
+
+| Returns|Description|
+|:-------------|:-------------
+| int   | Use the `CallManager.Response` to identify the status of the call (if exist one).
+
+<br>
+
+Example:
+```java
+switch ( await CallManager.requestCallStatus() ) {
+    case CallManager.Response.INCOMING_CALL:
+        console.log("Incoming data: " + await CallManager.getCallData());
+        break;
+    case CallManager.Response.LOST_CALL:
+        console.log("Losted data: " + await CallManager.getCallData());
+        break;
+    case CallManager.Response.LOST_CALL:
+	    console.log("Nothing!!!");
+        break;
+    default: return;
+}
+```
+
+## getCallData
+> When exist a call (`Response.INCOMING_CALL`) or a lost call (`Response.LOST_CALL`), may get the data of the callers using this function.
+
+```javascript
+await CallManager.getCallData();
+```
+
+| Returns|Description|
+|:-------------|:-------------
+| string   | Is in a `JSON` formatwith the following structure: { "aps": { "name":"name of the caller", "imageUrl": "link of the image of the caller", "session": "session to connect to", "timeStamp": "Timestamp (epoch). Time when the caller send the request. example: 1523018017", "keepAlive": "Timestamp (epoch). Tollerance of the time to stay alive the call.", "token": "some-token" }}
+
+<br>
+
+Example:
+```swift
+let data = await CallManager.getCallData();
+/**
+* data is a string with a JSON structure:
+* 
+* {
+* 	"aps": { 
+* 		"name":"name of the caller",
+* 		"imageUrl": "link of the image of the caller", 
+* 		"session": "session to connect to", 
+* 		"timeStamp": "Timestamp (epoch). Time when the caller send the request. example: 1523018017", 
+* 		"keepAlive": "Timestamp (epoch). Tollerance of the time to stay alive the call.", 
+* 		"token": "some-token"
+* 	}
+* }
+*/
 ```
