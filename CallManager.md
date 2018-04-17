@@ -7,7 +7,7 @@ For more details see the [Oficial Documentation](https://documentation.onesignal
 ### Installation
 
 1. Setup the OneSignal: https://documentation.onesignal.com/docs/react-native-sdk-setup.
-2. Copy and paste the [`CallManagerNotificationExtenderService.java`]() in **PROJECT_NAME/node_modules/react-native-onesignal/android/src/main/java/com.geektime.rnonesignalandroid/**.
+2. Copy and paste the [`CallManagerNotificationExtenderService.java`](https://raw.githubusercontent.com/renanpupin/react-native-media/feature/callkit/CallManager/android/CallManagerNotificationExtenderService.java) in **PROJECT_NAME/node_modules/react-native-onesignal/android/src/main/java/com.geektime.rnonesignalandroid/**.
 
 4. Add in your project `MainActivity.java` the following import:
 
@@ -138,7 +138,7 @@ public static class CallActivityDelegate extends ReactActivityDelegate
 
 If `json`   is valid, the main application will open. 
 
-
+![](https://raw.githubusercontent.com/renanpupin/react-native-media/feature/callkit/CallManager/android/initialProps.png)
 
 # IOS
 
