@@ -1,6 +1,3 @@
-
-# CallManager
-
 # Android [:anchor:](#android)
 
 The Android platform uses the `OneSignal`, a high volume and reliable push notification service for websites and mobile applications. 
