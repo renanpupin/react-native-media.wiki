@@ -4,7 +4,7 @@ The Android platform uses the `OneSignal`, a high volume and reliable push notif
 
 For more details see the [Oficial Documentation](https://documentation.onesignal.com/docs).
 
-### Installation [:anchor:](#android-intallation)
+### Installation [](#android-intallation)
 
 1. Setup the OneSignal: https://documentation.onesignal.com/docs/react-native-sdk-setup.
 2. Copy and paste the [`CallManagerNotificationExtenderService.java`]() in **PROJECT_NAME/node_modules/react-native-onesignal/android/src/main/java/com.geektime.rnonesignalandroid/**.
