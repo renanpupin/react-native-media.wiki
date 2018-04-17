@@ -1,4 +1,4 @@
-# Android [:anchor:](#android)
+# Android
 
 The Android platform uses the `OneSignal`, a high volume and reliable push notification service for websites and mobile applications. 
 
@@ -114,7 +114,7 @@ public static class CallActivityDelegate extends ReactActivityDelegate
 </service>
 ```
 
-### Usage [:anchor:](#android-usage)
+### Usage
 
 1. The server must send the following push notification `json` structure:
 
@@ -140,11 +140,11 @@ If `json`   is valid, the main application will open.
 
 
 
-# IOS  [:anchor:](#ios)
+# IOS
 
 The IOS platform uses the `PushKit` framework to simulate a call. The behavior is very similar with the _WhatsApp_ mobile application. 
 
-### The Apple Certificates and PEM file [:anchor:](#the-apple-certicates-and-pem-file)
+### The Apple Certificates and PEM file
 
 - To use the `PushKit`, need the _VoIP Service_ certificate, obviously, you need the Apple permission to your application receive notifications.
 
@@ -152,7 +152,7 @@ The IOS platform uses the `PushKit` framework to simulate a call. The behavior i
 
 > See this tutorial if you want to know how to do: https://stackoverflow.com/a/21253261/2776514
 
-### The Notification as a Call [:anchor:](#ios-the-notification-as-a-call)
+### The Notification as a Call
 
 - When the Application is opened for the first time, the `PushKit` register a _token_. This _token_ must be send to the server to identify which device is.
 - The application show a notification, when possible, that has a lost call.
@@ -211,7 +211,7 @@ _callManager = [[CallManager  alloc]init];
 }
 ```
 
-### Usage [:anchor:](#ios-usage)
+### Usage
 
 Use in the `componentDidMount`:
 - The `CallManager.requestAuthorization()` request the application authorization to receive notification. If `CallManager.requestAuthorization()` return `true`, then the other functions will work properly. 
@@ -257,7 +257,7 @@ DeviceManager.setProximityChangedCallback(async (state) => {
 });
 ```
 
-# Variables [:anchor:](#ios-variables)
+# Variables
 This section represents the `enum` .
 
 ___
@@ -291,7 +291,7 @@ if ( granted ) {
 }
 ```
 
-# Functions [:anchor:](#ios-usage)
+# Functions
 
 ## requestAuthorization
 > The application need the user authorization to receive push notification. When the user open the application for the first time, the `PushKit Framework` is responsible to request the user.
@@ -318,7 +318,8 @@ if ( response ) {
 }
 ```
 
-## requestDeviceToken [:anchor:](#ios-requestdevicetoken)
+## requestDeviceToken
+
 > To receive an push notification, obviously, the sender must to know to "who" (or better, to witch device in the world). The device token is an unique identifier of the device. When the `PushKit Framework` is registered in the application, It expose the device token. To get this token, use this function and register in your server the token.
 
 **Important:** if the certificate in the Apple Developers Painel was not generated properly, the `PushKit Framework` will never be registered in the application.
@@ -344,7 +345,8 @@ if ( response != "" ) {
 }
 ```
 
-## requestCallStatus [:anchor:](#ios-requestcallstatus)
+## requestCallStatus
+
 > When the user accept or want to see the lost call touching in the notification interface, in the native modules layer already have the data store, but the react-native `JavaScript` do not know. This function must be called when the application is going from **foreground** or **background** to **active**. 
 
 ```javascript
@@ -373,7 +375,8 @@ switch ( await CallManager.requestCallStatus() ) {
 }
 ```
 
-## getCallData [:anchor:](#ios-getcalldata)
+## getCallData
+
 > When exist a call (`Response.INCOMING_CALL`) or a lost call (`Response.LOST_CALL`), may get the data of the callers using this function.
 
 ```javascript
