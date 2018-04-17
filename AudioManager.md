@@ -1,5 +1,3 @@
-# AudioManager
-
 ### Function:
 
 |  | Android  | IOS
