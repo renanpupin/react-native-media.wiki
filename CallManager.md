@@ -140,6 +140,8 @@ If `json`   is valid, the main application will open.
 
 ![](https://raw.githubusercontent.com/renanpupin/react-native-media/feature/callkit/CallManager/android/initialProps.png)
 
+And them, in the react-native `JS` layer, handling the `props` constructor attribute you can implement how would like to manage the call.
+
 # IOS
 
 The IOS platform uses the `PushKit` framework to simulate a call. The behavior is very similar with the _WhatsApp_ mobile application. 
