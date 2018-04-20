@@ -85,7 +85,8 @@ DeviceEventEmitter.addListener(RecorderManager.Events.ON_TIME_CHANGED, (currentT
 | VORBIS     |Ogg Vorbis audio codec|"vorbis"     |✓|
 | DEFAULT  | Default | Anything here |✓|
 
-// TODO need to see this
+**IMPORTANT:** In IOS, not need to say witch audio encoder use because he forces to use just one.
+
 >**AudioOutputFormat**: set of named values enumerator type. Each value represents an event. 
 
 |  | Description| Value|Android  | IOS
