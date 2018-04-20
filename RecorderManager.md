@@ -1,8 +1,6 @@
-https://www.lucidchart.com/documents/edit/786c76e1-e47c-4e48-b64e-52939cbe0354/0
+The recorder manager is a library to record external audio by the device microphone.
 
-> `int`: the sample rate expressed in Hertz. 44100Hz is currently the only rate that is guaranteed to work on all devices, but other rates such as 22050, 16000, and 11025 may work on some devices.
-
-// TODO audio_recorder_workflow
+![](https://raw.githubusercontent.com/renanpupin/react-native-media/feature/recorder/audio_recorder_workflow.png)
 
 ### Function:
 
