@@ -210,5 +210,5 @@ Example:
 
 > This function stop and release the resources of the the audio record process.
 ```javascript
-async RecorderManager.stop() : void
+await RecorderManager.stop() : void
 ```
