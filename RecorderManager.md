@@ -26,16 +26,16 @@ This section represents the `enum`'s .
 ___
 
 >**Response**: set of named values enumerator type. Each value represents an type of response.
->
->|                 	  | Description | Value | Android | IOS
->| :-------------  |:-------------:  |:-----:|:-----:  |:-----:
->| IS_RECORDING         	   | Already exist a record process |0 |✓|✓
->| SUCCESS                    	   | Can start record process |1|✓|✓
->| FAILED                              | Can not start record process |2|✓|✓
->| UNKNOWN_ERROR       | No ideia, but something is wrong... |3|✓|✓
->| INVALID_AUDIO_PATH | The path where the audio must be temporary stored is invalid |4|✓|✓
->| NOTHING_TO_STOP 	   | Can not stop something that never started |5|✓|✓
->| NO_PERMISSION			   | Do you have permission in the manifest.xml or the user has permission? |6|✓|✓
+
+|                 	  | Description | Value | Android | IOS
+| :-------------  |:-------------:  |:-----:|:-----:  |:-----:
+| IS_RECORDING         	   | Already exist a record process |0 |✓|✓
+| SUCCESS                    	   | Can start record process |1|✓|✓
+| FAILED                              | Can not start record process |2|✓|✓
+| UNKNOWN_ERROR       | No ideia, but something is wrong... |3|✓|✓
+| INVALID_AUDIO_PATH | The path where the audio must be temporary stored is invalid |4|✓|✓
+| NOTHING_TO_STOP 	   | Can not stop something that never started |5|✓|✓
+| NO_PERMISSION			   | Do you have permission in the manifest.xml or the user has permission? |6|✓|✓
 
 Example:
 
@@ -55,12 +55,12 @@ switch ( response ) {
 <br>
 
 >**Event**: set of named values enumerator type. Each value represents an event.
->
->|  | Description| Value|Android  | IOS
->| :-------------  |:-------------:  |:-----:|:-----:  |:-----:
->| ON_STARTED               |Record callback start event               |"ON_STARTED"|✓|✓
->| ON_TIME_CHANGED |Record time progress callback in ms |"ON_TIME_CHANGED"|✓|✓
->| ON_FINISHED              |Record process callback event finish|"ON_FINISHED"|✓|✓
+
+|  | Description| Value|Android  | IOS
+| :-------------  |:-------------:  |:-----:|:-----:  |:-----:
+| ON_STARTED               |Record callback start event               |"ON_STARTED"|✓|✓
+| ON_TIME_CHANGED |Record time progress callback in ms |"ON_TIME_CHANGED"|✓|✓
+| ON_FINISHED              |Record process callback event finish|"ON_FINISHED"|✓|✓
 
 Example:
 
@@ -74,28 +74,28 @@ DeviceEventEmitter.addListener(RecorderManager.Events.ON_TIME_CHANGED, (currentT
 <br>
 
 >**AudioEncoder**: set of named values enumerator type. Each value represents an event. 
->
->|  | Description| Value|Android  | IOS
->| :-------------  |:-------------:  |:-----:|:-----:  |:-----:
->| AAC           |AAC Low Complexity (AAC-LC) audio codec |"aac" |✓|
->| AAC_ELD  |Enhanced Low Delay AAC (AAC-ELD) audio codec |"aac_eld" |✓|
->| AMR_NB   |AMR (Narrowband) audio codec|"amr_nb"  |✓|
->| AMR_WB  |AMR (Wideband) audio codec|"amr_wb" |✓|
->| HE_AAC    |High Efficiency AAC (HE-AAC) audio codec|"he_aac"   |✓|
->| VORBIS     |Ogg Vorbis audio codec|"vorbis"     |✓|
->| DEFAULT  | Default | Anything here |✓|
+
+|  | Description| Value|Android  | IOS
+| :-------------  |:-------------:  |:-----:|:-----:  |:-----:
+| AAC           |AAC Low Complexity (AAC-LC) audio codec |"aac" |✓|
+| AAC_ELD  |Enhanced Low Delay AAC (AAC-ELD) audio codec |"aac_eld" |✓|
+| AMR_NB   |AMR (Narrowband) audio codec|"amr_nb"  |✓|
+| AMR_WB  |AMR (Wideband) audio codec|"amr_wb" |✓|
+| HE_AAC    |High Efficiency AAC (HE-AAC) audio codec|"he_aac"   |✓|
+| VORBIS     |Ogg Vorbis audio codec|"vorbis"     |✓|
+| DEFAULT  | Default | Anything here |✓|
 
 // TODO need to see this
 >**AudioOutputFormat**: set of named values enumerator type. Each value represents an event. 
->
->|  | Description| Value|Android  | IOS
->| :-------------  |:-------------:  |:-----:|:-----:  |:-----:
->| MPEG_4           |AAC Low Complexity (AAC-LC) audio codec |"mpeg_4" |✓|✓
->| AAC_ADTS  |Enhanced Low Delay AAC (AAC-ELD) audio codec |"aac_adts" |✓|
->| AMR_NB   |AMR (Narrowband) audio codec|"amr_nb"  |✓|
->| AMR_WB  |AMR (Wideband) audio codec|"amr_wb" |✓|
->| THREE_GPP    |High Efficiency AAC (HE-AAC) audio codec|"three_gpp"   |✓|
->| WEBM     |Ogg Vorbis audio codec|"webm"     |✓|
+
+|  | Description| Value|Android  | IOS
+| :-------------  |:-------------:  |:-----:|:-----:  |:-----:
+| MPEG_4           |AAC Low Complexity (AAC-LC) audio codec |"mpeg_4" |✓|✓
+| AAC_ADTS  |Enhanced Low Delay AAC (AAC-ELD) audio codec |"aac_adts" |✓|
+| AMR_NB   |AMR (Narrowband) audio codec|"amr_nb"  |✓|
+| AMR_WB  |AMR (Wideband) audio codec|"amr_wb" |✓|
+| THREE_GPP    |High Efficiency AAC (HE-AAC) audio codec|"three_gpp"   |✓|
+| WEBM     |Ogg Vorbis audio codec|"webm"     |✓|
 
 <br>
 <br>
