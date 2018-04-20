@@ -128,7 +128,7 @@ await RecorderManager.start (
 |channels| number of samples of audio carried per second, measured in Hz.
 |audioEncoding| recommendation is 1.
 |audioEncodingBitRate| bits stored/recorded by second
- 
+
 <br>
 
 | Returns|Description|
@@ -157,12 +157,12 @@ async () => {
 		case RecorderManager.Response.INVALID_AUDIO_PATH:
 			console.log("The path where the audio must be temporary stored is invalid");
 			break;
-	    case RecorderManager.Response.NOTHING_TO_STOP:
-	        console.log("There is no record process to stop");
-	        break;
-	    case RecorderManager.Response.NO_PERMISSION:
-	        console.log("Did you not forget ass permission manifest.xml or no user permission?");
-	        break;
+		case RecorderManager.Response.NOTHING_TO_STOP:
+			console.log("There is no record process to stop");
+			break;
+		case RecorderManager.Response.NO_PERMISSION:
+			console.log("Did you not forget ass permission manifest.xml or no user permission?");
+			break;
 	}
 }
 ```
@@ -187,19 +187,19 @@ async RecorderManager.stop() : int
 
 Example:
 ```javascript
- async () => {
-     let response = await RecorderManager.stop();
-     switch ( response ) {
-     	case RecordManager.Response.NOTHING_TO_STOP:
-     		console.log("Can not stop something that never started");
-     		break;
-     	case RecordManager.Response.SUCCESS:
-     		console.log("Can start record process");
-     		break;
-     }                                
-
-     let sucess = await AudioManager.loadPlay(await DirectoryManager.getDocumentDirectoryPath() + "/test.acc", 0, false, 0);
-     console.log("load and play: " + sucess);
+async () => {
+	let response = await RecorderManager.stop();
+	switch ( response ) {
+		case RecordManager.Response.NOTHING_TO_STOP:
+			console.log("Can not stop something that never started");
+			break;
+		case RecordManager.Response.SUCCESS:
+			console.log("Can start record process");
+			break;
+	}                                
+	
+	let sucess = await AudioManager.loadPlay(await DirectoryManager.getDocumentDirectoryPath() + "/test.acc", 0, false, 0);
+	console.log("load and play: " + sucess);
 }
 ```
 
