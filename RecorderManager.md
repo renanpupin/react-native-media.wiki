@@ -1,4 +1,4 @@
-The recorder manager is a library to record external audio by the device microphone.
+The recorder manager is a library to record external audio using the device microphone.
 
 Just import the `RecorderManager` to use the functions. See how the library works.
 
