@@ -143,7 +143,6 @@ If `json`   is valid, the main application will open.
 And them, in the react-native `JS` layer, handling the `props` constructor attribute you can implement how would like to manage the call.
 
 <br></br>
-<br></br>
 
 # IOS
 
@@ -411,4 +410,65 @@ let data = await CallManager.getCallData();
 * 	}
 * }
 */
+```
+
+## playRingtone
+
+> Start a ringtone audio playback. The audio file must exist in the main bundle.
+```javascript
+async playRingtone(name : string, audioOutputRoute = AudioManager.OutputRoute.DEFAULT_SPEAKER, loop = false) : boolean
+```
+
+| Returns|Description|
+|:-------------|:-------------
+| boolean   | `true` or `false`. `true` if the audio file exist and the execution started with success. Else `false`.
+
+<br>
+
+| Parameter|Description|
+|:-------------|:-------------
+| name   | the audio file path.
+|audioOutputRoute| (optional) the audio output route. By default is the midia audio output.
+|loop| (optional) `boolean` type. By default is `false`. `true` to infinite loops. `false` to play just once.
+
+<br>
+
+Example:
+```swift
+let response = await CallManager.playRingtone("ringtone", AudioManager.OutputRoute.DEFAULT_SPEAKER, true);
+if ( response ) {
+	// ringtone is playing
+} else {
+	// ringtone is not playing
+}
+```
+
+## stopRingtone
+
+> Stop a ringtone audio playback. May be used to stop an audio playback playing another audio in sequence.  The audio file must exist in the main bundle.
+```javascript
+async stopRingtone(name : string, audioOutputRoute = AudioManager.OutputRoute.DEFAULT_SPEAKER) : boolean
+```
+
+| Returns|Description|
+|:-------------|:-------------
+| boolean   | `true` or `false`. `true` if the audio file exist and the execution started with success. Else `false`.
+
+<br>
+
+| Parameter|Description|
+|:-------------|:-------------
+| name   | the audio file path.
+|audioOutputRoute| (optional) the audio output route. By default is the midia audio output.
+
+<br>
+
+Example:
+```swift
+let response = await CallManager.stopRingtone("busytone", AudioManager.OutputRoute.DEFAULT_SPEAKER);
+if ( response ) {
+	// ringtone is playing
+} else {
+	// ringtone is not playing
+}
 ```
