@@ -211,5 +211,5 @@ async () => {
 
 > This function stop and release the resources of the the audio record process.
 ```javascript
-await RecorderManager.stop() : void
+await RecorderManager.destroy() : void
 ```
