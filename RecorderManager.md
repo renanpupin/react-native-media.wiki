@@ -65,7 +65,7 @@ switch ( response ) {
 Example:
 
 ```javascript
-DeviceEventEmitter.addListener(RecorderManager.Events.ON_TIME_CHANGED, (currentTime) => {
+DeviceEventEmitter.addListener(RecorderManager.Event.ON_TIME_CHANGED, (currentTime) => {
 	// currentTime is an int type.
 	// currentTime is in mili-seconds.
 });
@@ -113,7 +113,6 @@ DeviceEventEmitter.addListener(RecorderManager.Events.ON_TIME_CHANGED, (currentT
 await RecorderManager.start (
 	path,
 	audioOutputFormat =    this.AudioOutputFormat.MPEG_4,  
-	timeLimit =            this.DEFAULT_TIME_LIMIT,        
 	sampleRate =           this.DEFAULT_SAMPLE_RATE,       
 	channels =             this.DEFAULT_CHANNEL,           
 	audioEncoding =        this.AudioEncoder.AAC, 
@@ -124,7 +123,6 @@ await RecorderManager.start (
 |:-------------|:-------------
 |path| the absolute audio path.
 |audioOutputFormat| audio output format. Use this.AudioOutputFormat to see available formats.
-|timeLimit| audio encoder to process. Use this.AudioEncoder to see available audio encoder.
 |sampleRate| record process duration in milisecs.
 |channels| number of samples of audio carried per second, measured in Hz.
 |audioEncoding| recommendation is 1.
