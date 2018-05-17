@@ -183,12 +183,18 @@ The IOS platform uses the `PushKit` framework to simulate a call. The behavior i
 
 ```swift
 #import <PushKit/PushKit.h>
-#import "mediatest-Swift.h"
+#import "<YOUR PROJECT NAME>-Swift.h"
 
 @interface  AppDelegate ()
 	@property (nonatomic, strong) CallManager *callManager;
 @end
 ```
+
+<br></br>
+
+>Note that "<YOUR PROJECT NAME>-Swift.h" file do not exist in your project, but you need to import him. This file is intern in your XCode project. 
+
+<br></br>
 
 **3.2.** Add in the final of the `didFinishLaunchingWithOptions`:
 
@@ -200,8 +206,8 @@ pushRegistry.delegate = self;
 pushRegistry.desiredPushTypes = [NSSet  setWithObject:PKPushTypeVoIP];
 
 // instantiate CallManager object
-_callManager = [[CallManager  alloc]init];
-[_callManager  requestAuthorization:application bridge:_bridge  appDelegate:self];
+_callManager = [[CallManager alloc]init];
+[_callManager requestAuthorization:application appDelegate:self];
 ```
 
 **3.3.** Add the following methods:
